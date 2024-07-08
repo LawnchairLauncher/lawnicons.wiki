@@ -1,4 +1,7 @@
 # Lawnicons documentation
+> [!WARNING]
+> Documentation under construction.
+
 Welcome to the documentation for **Lawnicons**. This wiki serves as a comprehensive guide to understanding and contributing to Lawnicons.
 
 New here? See [the introduction page](introduction) for a high-level overview.
