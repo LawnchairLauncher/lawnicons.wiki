@@ -7,6 +7,21 @@ If you wish to add an icon, see [CONTRIBUTING.md](https://github.com/LawnchairLa
 * Clone the git repository: `git clone https://github.com/LawnchairLauncher/lawnicons.git`
 * Open the project in Android Studio
 
+## Building Lawnicons
+To build Lawnicons in Android Studio, select the `appDebug` variant and run the app.
+
+To build Lawnicons via the command line, run the following command:
+
+On Windows:
+```sh
+gradlew.bat app:assembleDebug
+```
+
+On Mac/Linux:
+```sh
+./gradlew app:assembleDebug
+```
+
 ## Development tips
 * Set `develop` as the base branch for pull requests.
 * Use Kotlin for the programming language.
