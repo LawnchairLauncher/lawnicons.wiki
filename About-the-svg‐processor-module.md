@@ -11,7 +11,7 @@ To manually run `svg-processor`, do the following steps:
 
 For Windows:
 ```sh
-gradlew.bat svg-processor:run
+.\gradlew.bat svg-processor:run
 ```
 
 For Mac/Linux:
