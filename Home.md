@@ -1,4 +1,4 @@
-# Lawnicons developer documentation
+# Lawnicons developer wiki
 > [!IMPORTANT]
 > Want to contribute icons or view Lawnicons icon design principles? See [our contributing guidelines](https://github.com/LawnchairLauncher/lawnicons/blob/develop/CONTRIBUTING.md).
 
