@@ -27,4 +27,4 @@ Lawnicons contains two modules: `app` and `svg-processor`.
 The `app` module contains most of the code relating to the app. See "[About the `app` module](About-the-app-module)" for additional information.
 
 ### `svg-processor` module
-The `svg-processor` processes the SVGs from the app into Android vector drawables. See the "[About the `svg-processor` module](About-the-svg-processor-module)" page for more info.
+The `svg-processor` processes the SVGs from the app into Android vector drawables. See the "[About the `svg-processor` module](About-the-svg‐processor-module)" page for more info.
