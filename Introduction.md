@@ -14,7 +14,7 @@ To build Lawnicons via the command line, run the following command:
 
 On Windows:
 ```sh
-gradlew.bat app:assembleDebug
+.\gradlew.bat app:assembleDebug
 ```
 
 On Mac/Linux:
