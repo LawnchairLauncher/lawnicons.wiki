@@ -9,12 +9,12 @@ All tasks are executed when there is [a change in `app/assets/appfilter.xml` or 
 ## Running `svg-processor` manually
 To manually run `svg-processor`, do the following steps:
 
-For Windows CMD:
+For Windows:
 ```sh
 gradlew.bat svg-processor:run
 ```
 
-For PowerShell or Mac/Linux:
+For Mac/Linux:
 ```sh
 ./gradlew svg-processor:run
 ```
