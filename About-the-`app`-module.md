@@ -1,5 +1,4 @@
-# About the `app` module
-The `app` module contains most of the code relating to the Lawnicons app.
+The `app` module contains most of the code relating to the Lawnicons core app.
 
 ## Directory structure
 * `/res/` - contains resources used by Lawnicons
