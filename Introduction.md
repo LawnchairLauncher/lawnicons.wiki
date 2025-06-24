@@ -1,45 +1,52 @@
-**Lawnicons** is an icon pack that replicates Android 13's themed icons in a consistent way. This document describes basic things you should know when developing code for Lawnicons.
+Welcome to the Lawnicons developer wiki! Lawnicons is an open-source icon pack that provides a large collection of themed icons, designed to give your Android device a consistent look with Material You. This guide will help you understand our codebase and contribute effectively.
 
-If you wish to add an icon, see [CONTRIBUTING.md](https://github.com/LawnchairLauncher/lawnicons/blob/develop/CONTRIBUTING.md#contributing-icons) for the icon guidelines.
+If you're interested in designing and contributing icons, please see our [icon contribution guidelines](https://github.com/LawnchairLauncher/lawnicons/blob/develop/CONTRIBUTING.md#contributing-icons).
 
-## Setup
-* Download and install the [latest canary version of Android Studio and the Android SDK](https://developer.android.com/studio/preview). You may use the stable version, but some things might not function.
-* Clone the git repository: `git clone https://github.com/LawnchairLauncher/lawnicons.git`
-* Open the project in Android Studio
+## Get started
 
-## Building Lawnicons
-To build Lawnicons in Android Studio, select the `appDebug` variant and run the app.
+To begin developing for Lawnicons, you'll need the following:
 
-To build Lawnicons via the command line, run the following command:
+*   **Android Studio:** We recommend using the latest Canary version.
+*   **Git:** You'll use Git to clone the repository: `git clone https://github.com/LawnchairLauncher/lawnicons.git`.
+*   **SDKs:**
+    *   Java Development Kit (JDK) 21.
+    *   The Android SDK versions are defined in the `app/build.gradle.kts` file. Typically, these are:
+        *   `minSdk`: 26 (Android 8.0 Oreo)
+        *   `compileSdk` and `targetSdk`: The latest stable Android version (for example, 36 for Android 16).
 
-On Windows:
-```sh
-.\gradlew.bat app:assembleDebug
-```
+## Build the app
 
-On Mac/Linux:
-```sh
-./gradlew app:assembleDebug
-```
+You can build Lawnicons using Android Studio or from the command line:
 
-## Development tips
-* Set `develop` as the base branch for pull requests.
-* Use Kotlin for the programming language.
-* Make sure your code is logical and well formatted. See "[Coding conventions](https://kotlinlang.org/docs/coding-conventions.html)" in the Kotlin documentation for more information.
+*   **Android Studio:**
+    1.  Open the cloned project.
+    2.  In the **Build Variants** panel, select the `appDebug` variant.
+    3.  Run the `app` configuration.
+*   **Command Line:**
+    *   On macOS or Linux: `./gradlew app:assembleDebug`
+    *   On Windows: `.\gradlew.bat app:assembleDebug`
 
-## App architecture
-Lawnicons uses [Modern Android Development](https://developer.android.com/modern-android-development) principles. These include the following libraries:
+## Development practices
 
-* [Jetpack Compose](https://developer.android.com/jetpack/compose) with [Material 3 Expressive](https://m3.material.io/blog/building-with-m3-expressive) for the UI,
-* [Kotlin](https://developer.android.com/kotlin) with [`spotless`](https://github.com/diffplug/spotless) for formatting code,
-* [Dagger Hilt](https://developer.android.com/training/dependency-injection/hilt-android) for dependency injection, and
-* [Retrofit](https://github.com/square/retrofit) for HTTP requests.
+To ensure your contributions align with our project standards:
 
-## Modules overview
-Lawnicons contains two modules: `app` and `svg-processor`.
+*   Create your pull requests against the `develop` branch.
+*   Write your code in Kotlin, following the official [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html).
+*   Format your code by running `./gradlew spotlessApply` before you commit your changes.
 
-### `app` module
-The `app` module contains most of the code relating to the app. See "[About the `app` module](About-the-app-module)" for additional information.
+## Understand the app architecture
 
-### `svg-processor` module
-The `svg-processor` processes the SVGs from the app into Android vector drawables. See the "[About the `svg-processor` module](About-the-svg‐processor-module)" page for more info.
+Lawnicons is built using [Modern Android Development (MAD)](https://developer.android.com/modern-android-development) practices. This involves several key technologies:
+
+*   **User Interface:** [Jetpack Compose](https://developer.android.com/jetpack/compose) with [Material 3 Expressive](https://m3.material.io/blog/building-with-m3-expressive) for creating a reactive and modern UI.
+*   **Programming Language:** [Kotlin](https://developer.android.com/kotlin). We use [Spotless](https://github.com/diffplug/spotless) to maintain consistent code formatting.
+*   **Dependency Injection:** [Dagger Hilt](https://developer.android.com/training/dependency-injection/hilt-android) manages dependencies, which helps in creating a modular and testable application.
+*   **Network Requests:** [Retrofit](https://github.com/square/retrofit) handles HTTP communication with external APIs.
+*   **Asynchronous Programming:** Kotlin [Coroutines and Flow](https://developer.android.com/kotlin/coroutines) are used for managing background tasks and handling streams of data.
+
+## Explore the modules
+
+The Lawnicons project is organized into two main Gradle modules:
+
+*   **`app` module:** This module contains the code for the user-facing Android application. Learn more in [About the `app` module](About-the-app-module).
+*   **`svg-processor` module:** This is a build-time utility. It processes SVG files into Android Vector Drawables and generates necessary configuration files for the icon pack. Discover more in [About the `svg-processor` module](About-the-svg‐processor-module).
