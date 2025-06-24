@@ -1,2 +1,1 @@
----
 *Found an issue or have a suggestion for this wiki? [Please let us know!](https://github.com/LawnchairLauncher/lawnicons/issues/new?assignees=&labels=documentation&template=documentation_issue.md&title=%5BDocs%5D%3A+)*
