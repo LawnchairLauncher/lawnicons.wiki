@@ -26,5 +26,3 @@ The `svg-processor` performs these main functions:
 *   The main entry point for the processor is `Main.kt` within this module.
 *   It's designed to be run during the Gradle build. The configuration in `svg-processor/build.gradle.kts` ensures it runs automatically if source SVG files or the `app/assets/appfilter.xml` file have changed.
 *   You can also run it manually from the command line: `./gradlew svg-processor:run`.
-
-For more detailed information on its internal workings, see [SVG Processor Internals](SVG-Processor-Internals).
