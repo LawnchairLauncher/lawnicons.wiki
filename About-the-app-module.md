@@ -16,10 +16,10 @@ flowchart LR
   VM --> UI
 ```
 
-*   **UI Layer:** Built with Jetpack Compose. This layer is responsible for displaying data to the user and capturing user input. For more details, see [UI Layer (Compose)](App-Module-UI-Layer).
-*   **ViewModel Layer:** Manages UI-related state and contains the business logic. ViewModels react to user events and interact with Repositories to fetch or update data. Dive deeper in [ViewModel & State Management](App-Module-ViewModel-Layer).
-*   **Data Layer (Repositories):** This layer abstracts the underlying data sources (like local files, SharedPreferences, or remote APIs). Repositories provide a clean API for ViewModels to access data, often using Kotlin Flow for reactive updates. Explore this in [Data Layer & Repositories](App-Module-Data-Layer).
-*   **Dependency Injection:** We use Hilt to manage dependencies between these layers, making the code more modular and easier to test. Learn more at [Dependency Injection (Hilt)](App-Module-DI).
+*   **UI Layer:** Built with Jetpack Compose. This layer is responsible for displaying data to the user and capturing user input. For more details, see [UI Layer (Compose)](UI-Layer).
+*   **ViewModel Layer:** Manages UI-related state and contains the business logic. ViewModels react to user events and interact with Repositories to fetch or update data. Dive deeper in [ViewModel & State Management](ViewModel-Layer).
+*   **Data Layer (Repositories):** This layer abstracts the underlying data sources (like local files, SharedPreferences, or remote APIs). Repositories provide a clean API for ViewModels to access data, often using Kotlin Flow for reactive updates. Explore this in [Data Layer & Repositories](Data-Layer).
+*   **Dependency Injection:** We use Hilt to manage dependencies between these layers, making the code more modular and easier to test. Learn more at [Dependency Injection (Hilt)](Dependency-Injection).
 
 ## Key packages and their roles
 
