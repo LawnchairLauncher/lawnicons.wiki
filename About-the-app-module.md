@@ -23,6 +23,9 @@ flowchart LR
 
 ## Key packages and their roles
 
+> [!WARNING]
+> Some parts of this documentation may be out of date.
+
 Here's a breakdown of the main packages within the `app` module and what they do:
 
 *   **`app.lawnchair.lawnicons` (Root Package)**
