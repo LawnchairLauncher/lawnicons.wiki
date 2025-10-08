@@ -10,9 +10,9 @@ To begin developing for Lawnicons, you'll need the following:
 *   **Git:** You'll use Git to clone the repository: `git clone https://github.com/LawnchairLauncher/lawnicons.git`.
 *   **SDKs:**
     *   Java Development Kit (JDK) 21.
-    *   The Android SDK versions are defined in the `app/build.gradle.kts` file. Typically, these are:
-        *   `minSdk`: 26 (Android 8.0 Oreo)
-        *   `compileSdk` and `targetSdk`: The latest stable Android version (for example, 36 for Android 16).
+    *   The Android SDK versions are defined in the `app/build.gradle.kts` file:
+        *   `minSdk`: 26 (Android 8)
+        *   `compileSdk` and `targetSdk`: The latest stable Android version (16 as of this writing)
 
 ## Build the app
 
