@@ -1,9 +1,7 @@
 *   [Home](Home)
-*   **Getting Started**
-    *   [Introduction](Introduction)
-    *   [Setup & Building](Introduction#get-started)
+*   [Getting started](Introduction)
 *   **Architecture**
-    *   [High-Level Overview](Introduction#understand-the-app-architecture)
+    *   [High-Level Overview](Introduction#app-architecture)
     *   [App Module](About-the-app-module)
         *   [UI Layer (Compose)](UI-Layer)
         *   [ViewModel & State](ViewModel-Layer)
