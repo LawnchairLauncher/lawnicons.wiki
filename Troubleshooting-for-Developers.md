@@ -6,14 +6,15 @@ This page lists common issues you might encounter while developing Lawnicons, al
     *   **Symptom:** The first time you open the project or after a major Gradle change, Android Studio might take a long time (10-30 minutes or more on some machines) to sync and build.
     *   **Reason:** Gradle needs to download dependencies, configure the project, and perform initial compilation.
     *   **Solution:** This is often normal. Ensure Android Studio has sufficient RAM allocated. Subsequent builds are usually much faster due to caching. If it's consistently slow, check your internet connection or consider investigating Gradle build performance.
-*   **Hilt Compilation Errors:**
-    *   **Symptom:** Errors related to dependency injection, often mentioning missing bindings or Hilt components.
+*   **Metro Compilation Errors:**
+    *   **Symptom:** Errors related to dependency injection, often mentioning missing bindings, unresolved providers, or issues with `LawniconsGraph`.
     *   **Common Causes:**
-        *   Missing `@AndroidEntryPoint` on an `Activity` or `Fragment` (though Lawnicons uses a single Activity).
-        *   Missing `@HiltViewModel` on a ViewModel class.
-        *   An injected dependency (like a Repository) doesn't have an `@Inject constructor` or isn't provided by a Hilt module.
-        *   Incorrect scoping of dependencies or modules.
-    *   **Solution:** Carefully review Hilt annotations. Ensure all constructor-injected classes are known to Hilt or provided by a module in the `di/` or `api/` packages. Consult the [Hilt documentation](https://developer.android.com/training/dependency-injection/hilt-android).
+        *   A repository implementation is missing `@ContributesBinding(LawniconsScope::class)`, so Metro cannot bind the implementation to its interface.
+        *   A ViewModel class is missing the `@ViewModelKey` and `@ContributesIntoMap(LawniconsScope::class)` annotations, so it is not registered in the ViewModel map.
+        *   A `@Provides` function in a module interface is missing the `@ContributesTo(LawniconsScope::class)` annotation on the enclosing interface.
+        *   A dependency is not scoped correctly with `@SingleIn(LawniconsScope::class)` when it should be a singleton.
+        *   A constructor parameter cannot be resolved because the type has no `@ContributesBinding`, no `@Provides` function, and no direct constructor available to Metro.
+    *   **Solution:** Carefully review Metro annotations. Ensure all repository implementations use `@ContributesBinding`, all ViewModels use `@ViewModelKey` + `@ContributesIntoMap`, and all module interfaces use `@ContributesTo`. Consult the [Metro documentation](https://zacsweers.github.io/metro/latest/).
 *   **`svg-processor` Task Failures:**
     *   **Symptom:** Errors during the `./gradlew svg-processor:run` task or when the `preBuild` task (which depends on it) runs.
     *   **Common Causes:**
@@ -31,13 +32,13 @@ This page lists common issues you might encounter while developing Lawnicons, al
         *   Ensure the icon is correctly mapped in `app/assets/appfilter.xml`.
         *   Clean and rebuild the project to force the `svg-processor` to run.
         *   Check the output in `app/src/runtime/res/drawable/` and `app/src/runtime/res/xml/` to see if the processed files were generated correctly.
-*   **Network-Related Features Not Working (Contributors, Icon Request Settings):**
-    *   **Symptom:** The contributors list is empty, or icon request functionality seems disabled unexpectedly.
+*   **Network-Related Features Not Working (Contributors, Announcements, Icon Request Settings):**
+    *   **Symptom:** The contributors list is empty, announcements don't appear, or icon request functionality seems disabled unexpectedly.
     *   **Troubleshooting:**
         *   Ensure your device/emulator has an active internet connection.
         *   Check Android Studio's Logcat for network error messages from Retrofit or OkHttp.
         *   The GitHub API might be rate-limiting requests if you've made many recently.
-        *   The Lawnicons website hosting the settings JSON might be temporarily down.
+        *   The Lawnicons website hosting the settings JSON or announcements might be temporarily down.
 
 ## General tips
 

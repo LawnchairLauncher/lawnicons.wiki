@@ -6,7 +6,7 @@
         *   [UI Layer (Compose)](UI-Layer)
         *   [ViewModel & State](ViewModel-Layer)
         *   [Data Layer & Repositories](Data-Layer)
-        *   [Dependency Injection (Hilt)](Dependency-Injection)
+        *   [Dependency Injection (Metro)](Dependency-Injection)
     *   [SVG Processor Module](About-the-svg‐processor-module)
 *   **Key Feature Explanations**
     *   [Search Functionality](Search-Functionality)

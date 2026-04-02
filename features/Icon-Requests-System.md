@@ -1,66 +1,67 @@
-Lawnicons allows users to request icons for apps that are not yet themed. This feature involves detecting unthemed apps installed on the user's device, preparing a list, and then guiding the user to submit this list, typically via a pre-filled Google Form.
+Lawnicons allows users to request icons for apps that are not yet themed. This feature involves detecting unthemed apps installed on the user's device, preparing a list, and then guiding the user to submit this list via email with a ZIP file containing the app icons and component data.
 
 ## How it works: User perspective
 
-1.  The user taps the "Request Icons" button. This button is an icon button in the bottom toolbar.
+1.  The user navigates to the "Icon Request" screen from the home screen's bottom toolbar.
 2.  If icon requests are currently disabled by the Lawnicons maintainers (a setting fetched from the Lawnicons website), a message informs the user.
 3.  If requests are enabled and the user has unthemed apps:
-    *   The system prepares a list of these apps.
-    *   If the list is short enough, tapping the button directly opens a pre-filled Google Form in the user's browser with the app details.
-    *   If the list is too long for a direct link (due to URL length limitations), the app copies the list to the clipboard and shows a message. It then provides a button or link to open the blank Google Form, where the user can paste the list.
-4.  If the user has no unthemed apps installed, opening the icon request form might take them directly to the blank Google Form (as there's nothing to pre-fill).
-5.  A one-time snackbar might appear on first use to explain the feature.
+    *   A list of unthemed apps is displayed with selection checkboxes.
+    *   The user can select individual apps, select all, or clear the selection.
+    *   Tapping the request button creates a ZIP file containing the selected app icons and component list, and opens an email intent to send the request.
+    *   The user can also save the ZIP file locally or share it via other apps.
+    *   A "Copy components" option copies the formatted component list to the clipboard.
+4.  Announcements specific to icon requests (fetched from the website) may be displayed at the top of the screen.
 
 ## Key components and their roles
 
 *   **UI Layer (`ui/` package):**
-    *   **`home/IconRequestHandler.kt`:** This is the central Composable for managing icon request interactions.
-        *   It contains `IconRequestIconButton`, a button to show the icon request screen.
-        *   `RequestHandler` (a core part of `IconRequestHandler.kt`) encapsulates the complex logic:
-            *   Detecting clicks and long-presses on the request button.
-            *   Checking if icon requests are enabled (both the global setting and the preference).
-            *   Formatting the list of `IconRequest` objects.
-            *   Determining if a direct pre-filled link is feasible (`DIRECT_LINK_MAX_LENGTH` in `util/Constants.kt`).
-            *   Opening URLs or copying text to the clipboard.
-            *   Displaying various Snackbars for feedback (first use hint, requests disabled, list too large).
-    *   **`home/Home.kt`:** Passes necessary data/callbacks to `HomeBottomToolbar` which uses `IconRequestIconButton`. It also provides the `SnackbarHostState`.
-*   **ViewModel Layer (`viewmodel/` package):**
-    *   **`LawniconsViewModelImpl.kt`:**
-        *   Exposes `iconRequestModel` (`StateFlow<IconRequestModel?>`): This contains the list of unthemed apps (`IconRequest` objects) detected by the `IconRepository`.
-        *   Exposes `iconRequestsEnabled` (a `Boolean`): This reflects the setting fetched from the Lawnicons website via `IconRequestSettingsRepository`. This is the *global* enable/disable switch.
-*   **Data Layer (`repository/` package):**
-    *   **`IconRepositoryImpl.kt`:**
-        *   In its `init` block, after fetching all Lawnicons-supported icons and the list of user-installed apps (via `util/GetSystemPackageList.kt`), it compares these two lists.
-        *   It identifies installed apps that do *not* have a corresponding themed icon in Lawnicons.
-        *   This list of unthemed apps is compiled into `IconRequest` objects and exposed via the `iconRequestList` `MutableStateFlow` (which becomes the `iconRequestModel` in the ViewModel).
-    *   **`IconRequestSettingsRepository.kt`:**
-        *   Fetches a simple JSON object from the Lawnicons website (via `IconRequestSettingsAPI`) to determine if icon requests are globally enabled (`IconRequestSettings.enabled`).
-    *   **`PreferenceManager.kt` (in `repository/`):**
+    *   **`destination/iconrequest/IconRequest.kt`:** The main screen Composable for the icon request feature.
+        *   Displays the list of requestable (unthemed) apps with selection UI.
+        *   Provides actions: request, save, share, copy components, select all, clear selection.
+        *   Shows announcements filtered for the `IconRequest` location.
+    *   **`destination/home/Home.kt`:** The home screen checks `HomeUiState.Success.hasIconRequests` to decide whether to show a navigation entry to the icon request screen.
+*   **ViewModel Layer (`ui/destination/iconrequest/` package):**
+    *   **`IconRequestViewModel.kt`:**
+        *   Exposes `availableIcons` (`StateFlow<List<SystemIconInfo>>`): The list of unthemed apps detected by the `IconRequestRepository`.
+        *   Exposes `isEnabled` (`StateFlow<Boolean>`): Reflects the global icon request enable/disable setting fetched from the website.
+        *   Manages `selectedIcons` (`StateFlow<List<SystemIconInfo>>`): Tracks which icons the user has selected for request.
+        *   Manages `isSavingInProgress` for loading state during ZIP creation.
+        *   Provides `toggleSelection()`, `selectAll()`, `clearSelection()`, `requestIcons()`, `saveFile()`, `shareFile()`, and `copyComponents()` functions.
+        *   `requestIcons()` creates a ZIP file via `IconRequestRepository`, formats the component list, and delegates to `IconRequestHandler.execute()` to open an email intent.
+        *   Also fetches `announcements` filtered for the `AnnouncementLocation.IconRequest` from `AnnouncementsRepository`.
+*   **Data Layer (`data/repository/iconrequest/` package):**
+    *   **`IconRequestRepository.kt` / `IconRequestRepositoryImpl.kt`:**
+        *   In its `init` block, fetches all Lawnicons-supported icons and the list of user-installed apps (via `GetSystemPackageList.kt`), then compares the two.
+        *   Identifies installed apps that do *not* have a corresponding themed icon in Lawnicons.
+        *   Exposes the list via `iconRequestList: StateFlow<IconRequestModel?>`.
+        *   Exposes `isEnabled: StateFlow<Boolean>` after checking the `IconRequestSettingsAPI`.
+        *   Provides `createIconRequestZip()` to bundle selected app icons into a ZIP file.
+    *   **`IconRequestHandler.kt` / `ArcticonsDashboardHandler`:**
+        *   Handles the actual submission — creates an email `Intent` with the ZIP file as an attachment, device info, and the component list as email body.
+    *   **`GetSystemPackageList.kt`:** Provides the list of all launchable applications installed on the user's device.
+    *   **`AdaptiveIconBitmap.kt`:** Utility for extracting app icon bitmaps for inclusion in the ZIP file.
+*   **Data Layer (`data/repository/` package):**
+    *   **`PreferenceManager.kt`:**
         *   `forceEnableIconRequest`: A debug preference to allow developers to test the request flow even if globally disabled.
-        *   `showFirstLaunchSnackbar`: Tracks if the introductory snackbar for icon requests has been shown.
-        *   `iconRequestsEnabled`: Stores the last fetched global status; used for quick access and by UI.
-*   **Model Layer (`model/` package):**
-    *   `IconRequest.kt`: Data class holding the `label` and `componentName` of an app to be requested.
-    *   `IconRequestModel.kt`: Holds a list of `IconRequest` objects and the total count.
+        *   `iconRequestsEnabled`: Stores the last fetched global status.
+*   **Model Layer (`data/model/` package):**
+    *   `SystemIconInfo.kt`: Data class holding the icon, label, and component info for a system-installed app.
+    *   `IconRequestModel.kt`: Holds a list of `SystemIconInfo` objects and the total count.
     *   `IconRequestSettings.kt`: Data class for parsing the JSON response from the website about request status.
-*   **Utility (`util/` package):**
-    *   `Constants.kt`: Defines `ICON_REQUEST_FORM` (the base URL for the Google Form) and `DIRECT_LINK_MAX_LENGTH`.
-    *   `UrlUtils.kt`: `visitUrl()` extension function to open URLs in a browser.
-    *   `Clipboard.kt`: `copyTextToClipboard()` function.
-    *   `GetSystemPackageList.kt`: Provides the list of all launchable applications installed on the user's device.
+    *   `IconRequestData.kt`: Holds the ZIP file and formatted component list string for submission.
+*   **Utility (`ui/util/` package):**
+    *   `Constants.kt`: Defines `ICON_REQUEST_EMAIL` (the email address for requests).
 
 ## Data flow for an icon request
 
-1.  **App Startup:** `IconRepository` determines the list of unthemed apps and updates `iconRequestModel`. `LawniconsViewModel` fetches the global `iconRequestsEnabled` status.
-2.  **User Interaction:** User taps the request icon/FAB (UI).
-3.  **Logic in `RequestHandler`:**
-    *   Checks `lawniconsViewModel.iconRequestsEnabled` and the `forceEnableIconRequest` preference.
-    *   Retrieves `lawniconsViewModel.iconRequestModel.list`.
-    *   Formats the list into a string.
-    *   Checks string length against `DIRECT_LINK_MAX_LENGTH`.
-    *   **If direct link possible:** Constructs the URL (`Constants.ICON_REQUEST_FORM` + query parameters) and calls `context.visitUrl()`.
-    *   **If list too long:** Calls `copyTextToClipboard()` and shows a snackbar, then provides `Constants.ICON_REQUEST_FORM` (blank form) for the user to open.
-    *   **If no icons to request:** Opens `Constants.ICON_REQUEST_FORM` directly.
-    *   **If requests disabled:** Shows a "requests suspended" snackbar.
+1.  **App Startup:** `IconRequestRepository` determines the list of unthemed apps and updates `iconRequestList`. It also fetches the global `isEnabled` status from the website API.
+2.  **Navigation:** User navigates to the Icon Request screen from the home screen.
+3.  **`IconRequestViewModel`:** Observes `iconRequestRepository.iconRequestList` and exposes it as `availableIcons`. Loads relevant announcements.
+4.  **User Selection:** User selects icons to request using `toggleSelection()`, `selectAll()`, or `clearSelection()`.
+5.  **Request Submission (`requestIcons()`):**
+    *   Creates a ZIP file via `iconRequestRepository.createIconRequestZip(selectedIcons)`.
+    *   Formats the component list via `formatIconRequestList()`.
+    *   Calls `requestHandler.execute()` which creates an email intent with the ZIP as an attachment and component list as the email body.
+6.  **Alternative Actions:** User can also `saveFile()` to export the ZIP, `shareFile()` to share via other apps, or `copyComponents()` to copy the component list to clipboard.
 
-This system aims to make icon requesting as seamless as possible for the user while handling various edge cases and constraints.
+This system provides a comprehensive icon request workflow that bundles app icons and metadata for easy submission to the Lawnicons maintainers.

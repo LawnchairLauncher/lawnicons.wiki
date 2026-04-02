@@ -17,7 +17,7 @@ To ensure your contributions align with our project standards:
 * All code must be in Kotlin, following the official [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html).
 * Format your code using `./gradlew spotlessApply` before commiting your changes.
 
-## App architectire
+## App architecture
 
 Lawnicons is built using [Modern Android Development (MAD)](https://developer.android.com/modern-android-development) practices. In particular, we use:
 
@@ -31,4 +31,4 @@ Lawnicons is built using [Modern Android Development (MAD)](https://developer.an
 The project is organized into two main Gradle modules: the `app` module and the `svg-processor` module.
 
 * The [`app` module](About-the-app-module) contains the code for the main Android app.
-* The [`svg-processor` module](About-the-svg‐processor-module) is a compile tine script that handles SVG to Android vector drawable conversion and other necessary configuration files.
+* The [`svg-processor` module](About-the-svg‐processor-module) is a compile-time script that handles SVG to Android vector drawable conversion and other necessary configuration files.

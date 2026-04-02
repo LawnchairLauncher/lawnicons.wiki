@@ -1,54 +1,52 @@
-Lawnicons uses [Hilt](https://developer.android.com/training/dependency-injection/hilt-android) for dependency injection (DI). Hilt is a DI library built on top of Dagger that simplifies Dagger setup and usage in Android applications. It helps us write more modular, testable, and maintainable code by managing how objects (dependencies) are created and provided to other objects.
+Lawnicons uses [Metro](https://zacsweers.github.io/metro/latest/) for dependency injection (DI). Metro is a compile-time DI framework by Zac Sweers that generates all wiring at build time. It helps us write more modular, testable, and maintainable code by managing how objects (dependencies) are created and provided.
 
-## Why use Hilt?
+## Why Metro?
 
-*   **Reduced Boilerplate:** Hilt significantly cuts down on the manual setup Dagger often requires.
-*   **Lifecycle Management:** Hilt automatically manages the lifecycle of injected dependencies, tying them to standard Android component lifecycles (like `Application`, `Activity`, `ViewModel`).
-*   **Standardization:** Provides a standard way to do DI in Android apps.
-*   **Testability:** Makes it easier to replace real dependencies with test doubles (fakes or mocks) in your tests.
+*   **Compile-Time Safety:** All dependency resolution happens at compile time — missing or misconfigured bindings are caught before the app runs.
+*   **Extension Model:** Metro's `@ContributesTo`, `@ContributesBinding`, and `@ContributesIntoMap` annotations allow modules and bindings to be automatically discovered and installed into the graph without manual wiring.
+*   **Scoping:** `@SingleIn(LawniconsScope::class)` ensures singletons are created once and shared across the application.
+*   **Testability:** Dependencies can be swapped for test doubles by providing alternative bindings in a test graph.
 
-## Key Hilt concepts and annotations in Lawnicons
+## Key Metro concepts and annotations in Lawnicons
 
-You'll encounter these Hilt annotations throughout the codebase:
+You'll encounter these Metro annotations throughout the codebase:
 
-*   **`@HiltAndroidApp`**:
-    *   Applied to the `LawniconsApplication.kt` class.
-    *   This triggers Hilt's code generation, including a base class for your application that supports DI.
-    *   `LawniconsApplication.class // Hilt needs to be initialized in an Application class`
-*   **`@AndroidEntryPoint`**:
-    *   Used on Android components like `Activity` (for example, `MainActivity.kt`).
-    *   It tells Hilt to prepare these components for injection. Hilt can then provide dependencies to these components.
-*   **`@HiltViewModel`**:
-    *   Applied to `ViewModel` classes (for example, `LawniconsViewModelImpl.kt`).
-    *   This allows Hilt to create and provide ViewModel instances, along with their dependencies, to the UI layer (Activities or Composables).
-*   **`@Inject constructor`**:
-    *   Used on the constructor of a class (for example, most Repository implementations like `IconRepositoryImpl.kt`).
-    *   This tells Hilt how to create instances of that class. If all of its constructor parameters can also be provided by Hilt, Hilt can automatically create it.
-*   **`@Module`**:
-    *   Applied to classes that provide bindings for types that cannot be constructor-injected (like interfaces or classes from external libraries, such as Retrofit services).
-    *   Modules are typically located in the `di/` and `api/` packages.
-    *   Example: `IconRepositoryModule.kt` provides the `IconRepository` interface.
+*   **`@DependencyGraph`**:
+    *   Applied to `LawniconsGraph.kt`.
+    *   Declares the root dependency graph for the application, scoped to `LawniconsScope::class`.
+    *   `LawniconsGraph` implements `ViewModelGraph` and exposes `MetroViewModelFactoryImpl`.
+    *   It has a `@DependencyGraph.Factory` nested interface used by `LawniconsApplication` to create the graph with an `Application` instance.
+*   **`@ContributesTo`**:
+    *   Applied to module interfaces (for example, `GithubApiModule`, `WebsiteApiModule`).
+    *   Tells Metro to install the module's `@Provides` functions into the `LawniconsScope` graph automatically.
 *   **`@Provides`**:
-    *   Used inside `@Module` classes on functions.
-    *   These functions tell Hilt how to create and provide instances of certain types.
-    *   Example: A function in `GithubApiModule.kt` annotated with `@Provides` creates and returns a `GitHubContributorsAPI` (Retrofit service) instance.
-*   **`@InstallIn(...)`**:
-    *   Used with `@Module` to specify which Hilt component(s) the module's bindings should be available in (for example, `SingletonComponent::class` makes bindings available application-wide, `ViewModelComponent::class` for ViewModels).
+    *   Used inside `@ContributesTo` module interfaces on functions.
+    *   These functions tell Metro how to create and provide instances of types that cannot be constructor-injected (for example, Retrofit services, `OkHttpClient`).
+    *   Example: A function in `GithubApiModule` annotated with `@Provides` creates and returns a `GitHubContributorsAPI` Retrofit service instance.
+*   **`@ContributesBinding`**:
+    *   Applied to implementation classes (for example, `IconRepositoryImpl`, `NewIconsRepositoryImpl`, `OssLibraryRepositoryImpl`).
+    *   Automatically generates a binding from the implementation to its interface within the specified scope, eliminating the need for separate module classes with `@Binds` functions.
+    *   Example: `@ContributesBinding(LawniconsScope::class)` on `IconRepositoryImpl` binds it to the `IconRepository` interface.
+*   **`@ContributesIntoMap` + `@ViewModelKey`**:
+    *   Applied to ViewModel classes (for example, `HomeViewModelImpl`, `ContributorsViewModel`, `NewIconsViewModel`).
+    *   `@ViewModelKey` marks the class as a ViewModel entry, and `@ContributesIntoMap(LawniconsScope::class)` adds it to the ViewModel provider map that `MetroViewModelFactory` uses to create ViewModels.
+    *   Example: `HomeViewModelImpl` is annotated with both, plus `binding = binding<ViewModel>()` to specify the map's value type.
+*   **`@SingleIn`**:
+    *   A scoping annotation. `@SingleIn(LawniconsScope::class)` ensures the annotated class is instantiated only once within the graph and reused for all subsequent injections.
+    *   Applied to repository implementations (like `IconRepositoryImpl`) and module-provided singletons (like Retrofit services).
+*   **`LawniconsScope`**:
+    *   An abstract class (`abstract class LawniconsScope private constructor()`) that serves as the scope marker for the entire DI graph. All Metro annotations in the project reference this scope.
 
 ## How dependencies flow
 
-1.  **Application Setup:** `LawniconsApplication` is annotated with `@HiltAndroidApp`.
-2.  **Activity/Screen Setup:** `MainActivity` is annotated with `@AndroidEntryPoint`.
-3.  **ViewModel Creation:** When a Composable requests a ViewModel using `hiltViewModel()`, Hilt creates or provides an instance of that `@HiltViewModel`.
-4.  **ViewModel Dependencies:** If a ViewModel's constructor (annotated with `@Inject`) requires, for example, an `IconRepository`, Hilt looks for how to provide `IconRepository`.
-5.  **Repository Provision:**
-    *   Hilt finds a module (like `IconRepositoryModule.kt`) that has an `@Provides` function returning `IconRepository`.
-    *   This function might return an instance of `IconRepositoryImpl`.
-    *   If `IconRepositoryImpl` itself has an `@Inject constructor` (for example, requiring an `Application` context or an API service), Hilt provides those dependencies too.
-6.  **API Service Provision (Example):**
-    *   If `GitHubContributorsRepository` (used by `ContributorsViewModel`) needs `GitHubContributorsAPI`, Hilt looks to a module like `GithubApiModule.kt`.
-    *   An `@Provides` function in that module configures and creates the Retrofit service instance for `GitHubContributorsAPI`.
+1.  **Application Startup:** `LawniconsApplication.onCreate()` lazily creates the `LawniconsGraph` using `createGraphFactory<LawniconsGraph.Factory>().create(this)`.
+2.  **Activity Setup:** `MainActivity` retrieves `metroVmf` (the `MetroViewModelFactoryImpl`) from `LawniconsGraph` and passes it into the Compose tree.
+3.  **Composition Local:** The root `Lawnicons` Composable provides the factory via `LocalMetroViewModelFactory provides metroVmf`, making it available to all child Composables.
+4.  **ViewModel Creation:** When a destination Composable needs a ViewModel, the `MetroViewModelFactory` looks up the requested ViewModel class in its `viewModelProviders` map (auto-populated by `@ContributesIntoMap`) and creates or retrieves the instance.
+5.  **ViewModel Dependencies:** When Metro creates a ViewModel (for example, `HomeViewModelImpl`), it automatically resolves constructor parameters like `IconRepository`, `NewIconsRepository`, etc.
+6.  **Repository Resolution:** Metro finds repository implementations via `@ContributesBinding` (for example, `IconRepositoryImpl` → `IconRepository`) and creates them with their own dependencies (like `Application`).
+7.  **API Service Provision:** If a repository needs a Retrofit service (for example, `GitHubContributorsRepository` needs `GitHubContributorsAPI`), Metro resolves it from the `@Provides` function in the appropriate module (for example, `GithubApiModule`).
 
-This system allows classes to simply declare their dependencies in their constructors (or via field injection in certain Android components, though constructor injection is preferred), and Hilt takes care of constructing and providing those dependencies.
+This system allows classes to simply declare their dependencies in their constructors, and Metro takes care of constructing and providing those dependencies at compile time.
 
-You can explore the modules in the `di/` and `api/` packages to see specific examples of how dependencies like Repositories and Retrofit services are provided.
+You can explore the modules in the `di/` package and the `@ContributesBinding` annotations on repository implementations in `data/repository/` to see specific examples of how dependencies are wired.
